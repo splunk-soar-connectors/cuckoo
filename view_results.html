@@ -1,4 +1,4 @@
-{% extends 'widgets/widget_template.html' %}
+{% extends "widgets/widget_template.html" %}
 {% load custom_template %}
 {% block custom_title_prop %}
   {% if title_logo %}
@@ -163,11 +163,8 @@
                       {% if item.pe_imports %}
                         <h3>
                           PE Imports
-                          <button class="btn btn-phantom"
-                                  type
-                                  "
-                                  button
-                                  "
+                          <button type="submit"
+                                  class="btn btn-phantom"
                                   onclick="$(this).parent().next().toggleClass('hidden'); $(this).text($(this).text() == 'HIDE' ? 'SHOW' : 'HIDE');">
                             HIDE
                           </button>
@@ -197,11 +194,8 @@
                       {% if item.pe_exports %}
                         <h3>
                           PE Exports
-                          <button class="btn btn-phantom"
-                                  type
-                                  "
-                                  button
-                                  "
+                          <button type="submit"
+                                  class="btn btn-phantom"
                                   onclick="$(this).parent().next().toggleClass('hidden'); $(this).text($(this).text() == 'HIDE' ? 'SHOW' : 'HIDE');">
                             HIDE
                           </button>
@@ -235,11 +229,8 @@
                       {% if item.pe_sections %}
                         <h3>
                           PE Sections
-                          <button class="btn btn-phantom"
-                                  type
-                                  "
-                                  button
-                                  "
+                          <button type="submit"
+                                  class="btn btn-phantom"
                                   onclick="$(this).parent().next().toggleClass('hidden'); $(this).text($(this).text() == 'HIDE' ? 'SHOW' : 'HIDE');">
                             HIDE
                           </button>
@@ -271,11 +262,8 @@
                       {% if item.pe_versioninfo %}
                         <h3>
                           PE Version Info
-                          <button class="btn btn-phantom"
-                                  type
-                                  "
-                                  button
-                                  "
+                          <button type="submit"
+                                  class="btn btn-phantom"
                                   onclick="$(this).parent().next().toggleClass('hidden'); $(this).text($(this).text() == 'HIDE' ? 'SHOW' : 'HIDE');">
                             HIDE
                           </button>
@@ -312,11 +300,8 @@
                       {% if item.processes %}
                         <h3>
                           Processes
-                          <button class="btn btn-phantom"
-                                  type
-                                  "
-                                  button
-                                  "
+                          <button type="submit"
+                                  class="btn btn-phantom"
                                   onclick="$(this).parent().next().toggleClass('hidden'); $(this).text($(this).text() == 'HIDE' ? 'SHOW' : 'HIDE');">
                             HIDE
                           </button>
@@ -351,11 +336,8 @@
                       {% if item.enhanced %}
                         <h3>
                           Object Access
-                          <button class="btn btn-phantom"
-                                  type
-                                  "
-                                  button
-                                  "
+                          <button type="submit"
+                                  class="btn btn-phantom"
                                   onclick="$(this).parent().next().toggleClass('hidden'); $(this).text($(this).text() == 'HIDE' ? 'SHOW' : 'HIDE');">
                             HIDE
                           </button>
@@ -372,9 +354,9 @@
                               <tr>
                                 <td>{{ obj.object }}</td>
                                 <td>
-                                  {% if obj.object == 'registry' %}
+                                  {% if obj.object == "registry" %}
                                     {{ obj.data.regkey }}
-                                  {% elif obj.object == 'library' %}
+                                  {% elif obj.object == "library" %}
                                     {{ obj.data.file }}
                                   {% endif %}
                                 </td>
@@ -388,11 +370,8 @@
                       {% if item.processtree %}
                         <h3>
                           Object Process Tree
-                          <button class="btn btn-phantom"
-                                  type
-                                  "
-                                  button
-                                  "
+                          <button type="submit"
+                                  class="btn btn-phantom"
                                   onclick="$(this).parent().next().toggleClass('hidden'); $(this).text($(this).text() == 'HIDE' ? 'SHOW' : 'HIDE');">
                             HIDE
                           </button>
@@ -495,24 +474,24 @@
                       <h3>Strings</h3>
                       <pre style="color: rgb(129, 129, 129)">{{ item }}</pre>
                     </div>
-                  </div>
-                {% endwith %}
-              </div>
-            {% endif %}
-            {% for key, value in result.data.report.items %}
-              {% if key not in result.formatted_sections %}
-                <div id="{{ key }}{{ forloop.parentloop.counter0 }}"
-                     class="tab-pane fade"
-                     role="tabpanel">
-                  <pre style="color: rgb(129, 129, 129)">{{ value }}</pre>
+                    </div>
+                  {% endwith %}
                 </div>
-                <!-- End {{ key }} -->
               {% endif %}
-            {% endfor %}
+              {% for key, value in result.data.report.items %}
+                {% if key not in result.formatted_sections %}
+                  <div id="{{ key }}{{ forloop.parentloop.counter0 }}"
+                       class="tab-pane fade"
+                       role="tabpanel">
+                    <pre style="color: rgb(129, 129, 129)">{{ value }}</pre>
+                  </div>
+                  <!-- End {{ key }} -->
+                {% endif %}
+              {% endfor %}
+            </div>
           </div>
         </div>
-      </div>
-    {% endif %}
-  {% endfor %}
-</div>
+      {% endif %}
+    {% endfor %}
+  </div>
 {% endblock %}
