@@ -19,7 +19,6 @@ import uuid
 import pexpect
 from bs4 import UnicodeDammit
 
-
 zipexec = "/usr/bin/zip"
 
 
