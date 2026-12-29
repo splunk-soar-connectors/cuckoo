@@ -75,10 +75,14 @@ class zip_and_encrypt:
             filename,
         ]
         command = " ".join(cmd)
-        command_output, exitstatus = pexpect.run(command, withexitstatus=True, events={"(?i)password: ": f"{self._password}\n"})
+        command_output, exitstatus = pexpect.run(
+            command, withexitstatus=True, events={"(?i)password: ": f"{self._password}\n"}
+        )
 
         if exitstatus != 0:
-            raise Exception(f"Unable to perform zip and encryption on file. {UnicodeDammit(command_output).unicode_markup}")
+            raise Exception(
+                f"Unable to perform zip and encryption on file. {UnicodeDammit(command_output).unicode_markup}"
+            )
 
         return True
 

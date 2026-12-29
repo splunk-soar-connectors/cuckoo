@@ -73,7 +73,15 @@ def _get_ctx_result(result, provides):
         ctx_result["data"] = _process_data(data)
     if param:
         ctx_result["param"] = param
-    ctx_result["formatted_sections"] = ["info", "debug", "static", "behavior", "strings", "target", "static"]
+    ctx_result["formatted_sections"] = [
+        "info",
+        "debug",
+        "static",
+        "behavior",
+        "strings",
+        "target",
+        "static",
+    ]
 
     return ctx_result
 

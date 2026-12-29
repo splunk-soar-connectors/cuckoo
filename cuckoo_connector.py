@@ -61,14 +61,19 @@ class CuckooConnector(BaseConnector):
         self._web_ui_base_url = config.get("web_ui_base_url")
         self._verify_server_cert = config.get("verify_server_cert", True)
         self._base_url = "{scheme}://{host}:{port}{append_uri}".format(
-            scheme="https" if self._use_https else "http", host=self._host, port=self._port, append_uri=self._append_uri
+            scheme="https" if self._use_https else "http",
+            host=self._host,
+            port=self._port,
+            append_uri=self._append_uri,
         )
         self._base_url = self._base_url.rstrip("/")
         self.save_progress(f"Base URL: {self._base_url}")
 
         self._cuckoo_timeout = config.get("timeout", 60)
         # Validate 'timeout' configuration parameter
-        ret_val, self._cuckoo_timeout = self._validate_integer(self, self._cuckoo_timeout, TIMEOUT_KEY)
+        ret_val, self._cuckoo_timeout = self._validate_integer(
+            self, self._cuckoo_timeout, TIMEOUT_KEY
+        )
         if phantom.is_fail(ret_val):
             return self.get_status()
 
@@ -92,14 +97,20 @@ class CuckooConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, VALID_INTEGER_MSG.format(key=key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, VALID_INTEGER_MSG.format(key=key)
+                    ), None
 
                 parameter = int(parameter)
             except:
-                return action_result.set_status(phantom.APP_ERROR, VALID_INTEGER_MSG.format(key=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, VALID_INTEGER_MSG.format(key=key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MSG.format(key=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MSG.format(key=key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -140,7 +151,10 @@ class CuckooConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, {})
 
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, f"Status code: {response.status_code}. Empty response and no information in the header"),
+            action_result.set_status(
+                phantom.APP_ERROR,
+                f"Status code: {response.status_code}. Empty response and no information in the header",
+            ),
             None,
         )
 
@@ -178,14 +192,21 @@ class CuckooConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. {err}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. {err}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -220,33 +241,59 @@ class CuckooConnector(BaseConnector):
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
-    def _make_rest_call(self, endpoint, action_result, headers=None, params=None, data=None, json=None, files=None, method="get"):
+    def _make_rest_call(
+        self,
+        endpoint,
+        action_result,
+        headers=None,
+        params=None,
+        data=None,
+        json=None,
+        files=None,
+        method="get",
+    ):
         resp_json = None
 
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = f"{self._base_url}{endpoint}"
 
         try:
             r = request_func(
-                url, auth=self._auth, data=data, json=json, headers=headers, verify=self._verify_server_cert, params=params, files=files
+                url,
+                auth=self._auth,
+                data=data,
+                json=json,
+                headers=headers,
+                verify=self._verify_server_cert,
+                params=params,
+                files=files,
             )
         except requests.exceptions.InvalidURL:
             error_message = f"Error connecting to server. Invalid URL: {url}"
             return RetVal(action_result.set_status(phantom.APP_ERROR, error_message), resp_json)
         except requests.exceptions.InvalidSchema:
-            error_message = f"Error connecting to server. No connection adapters were found for {url}"
+            error_message = (
+                f"Error connecting to server. No connection adapters were found for {url}"
+            )
             return RetVal(action_result.set_status(phantom.APP_ERROR, error_message), resp_json)
         except requests.exceptions.ConnectionError:
-            error_message = f"Error connecting to server. Connection Refused from the Server for {url}"
+            error_message = (
+                f"Error connecting to server. Connection Refused from the Server for {url}"
+            )
             return RetVal(action_result.set_status(phantom.APP_ERROR, error_message), resp_json)
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. {err}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. {err}"),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -259,14 +306,18 @@ class CuckooConnector(BaseConnector):
         try:
             version = response["version"]
         except KeyError:
-            return action_result.set_status(phantom.APP_ERROR, "Error retrieving version information")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Error retrieving version information"
+            )
 
         self._version = version
         self.save_progress(f"Using Version: {version}")
         return phantom.APP_SUCCESS
 
     def _queue_analysis(self, action_result, object_type, **kwargs):
-        ret_val, response = self._make_rest_call(f"/tasks/create/{object_type}", action_result, method="post", **kwargs)
+        ret_val, response = self._make_rest_call(
+            f"/tasks/create/{object_type}", action_result, method="post", **kwargs
+        )
         if phantom.is_fail(ret_val):
             return ret_val, None
 
@@ -276,7 +327,9 @@ class CuckooConnector(BaseConnector):
                 return phantom.APP_SUCCESS, task_ids
 
             else:
-                return action_result.set_status(phantom.APP_ERROR, "Retrieved zero length task id list"), []
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Retrieved zero length task id list"
+                ), []
 
         try:
             return phantom.APP_SUCCESS, response["task_id"]
@@ -292,7 +345,9 @@ class CuckooConnector(BaseConnector):
         summary[TARGET_KEY] = key
         summary[TASK_ID_KEY] = task_id
         if self._web_ui_base_url:
-            summary[RESULTS_URL_KEY] = "{}/analysis/{}".format(self._web_ui_base_url.rstrip("/"), task_id)
+            summary[RESULTS_URL_KEY] = "{}/analysis/{}".format(
+                self._web_ui_base_url.rstrip("/"), task_id
+            )
 
         count = 1
         while count <= max_count:
@@ -304,11 +359,15 @@ class CuckooConnector(BaseConnector):
             try:
                 result_data[RESULT_STATUS_KEY] = response[RESPONSE_TASK_KEY]
             except KeyError:
-                return action_result.set_status(phantom.APP_ERROR, "Error occurred while fetching 'task status'")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Error occurred while fetching 'task status'"
+                )
             try:
                 status = response[RESPONSE_TASK_KEY][RESPONSE_STATUS_KEY]
             except KeyError:
-                return action_result.set_status(phantom.APP_ERROR, "Error occurred while fetching 'status'")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Error occurred while fetching 'status'"
+                )
 
             if status in CUCKOO_POLL_STATES:
                 count += 1
@@ -322,7 +381,9 @@ class CuckooConnector(BaseConnector):
                 return action_result.set_status(phantom.APP_SUCCESS)
         # Timed out
         action_result.add_data(result_data)
-        return action_result.set_status(phantom.APP_SUCCESS, "Polling timed out, continue with get report")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Polling timed out, continue with get report"
+        )
 
     def _handle_test_connectivity(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
@@ -348,7 +409,9 @@ class CuckooConnector(BaseConnector):
         try:
             self.debug_print("Rules.vault_info start")
             success, message, vault_info = Rules.vault_info(vault_id=vault_id)
-            self.debug_print(f"Rules.vault_info results: success: {success}, message: {message}, info: {vault_info}")
+            self.debug_print(
+                f"Rules.vault_info results: success: {success}, message: {message}, info: {vault_info}"
+            )
         except requests.exceptions.HTTPError:
             error_message = f"Invalid Vault ID: {vault_id}"
             return action_result.set_status(phantom.APP_ERROR, error_message)
@@ -364,18 +427,24 @@ class CuckooConnector(BaseConnector):
             file_info = vault_info[0]
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error occurred while getting 'File Info'. {err}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error occurred while getting 'File Info'. {err}"
+            )
 
         try:
             file_path = file_info["path"]
         except KeyError:
-            return action_result.set_status(phantom.APP_ERROR, "Error occurred while getting 'File Path'")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Error occurred while getting 'File Path'"
+            )
 
         if not file_name:
             try:
                 file_name = file_info["name"]
             except KeyError:
-                return action_result.set_status(phantom.APP_ERROR, "Error occurred while getting 'File Name'")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "Error occurred while getting 'File Name'"
+                )
 
         try:
             payload = open(file_path, "rb")
@@ -489,7 +558,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -508,7 +579,8 @@ if __name__ == "__main__":
         try:
             login_url = BaseConnector._get_phantom_base_url() + "/login"
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify)  # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            r = requests.get(login_url, verify=verify)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
