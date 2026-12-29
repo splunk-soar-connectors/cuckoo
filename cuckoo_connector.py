@@ -322,7 +322,7 @@ class CuckooConnector(BaseConnector):
             return ret_val, None
 
         task_ids = response.get("task_ids")
-        if type(task_ids) == list:
+        if type(task_ids) is list:
             if len(task_ids) > 0:
                 return phantom.APP_SUCCESS, task_ids
 
