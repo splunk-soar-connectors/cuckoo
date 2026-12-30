@@ -26,7 +26,7 @@ from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from cuckoo_consts import *
+import cuckoo_consts as consts
 
 
 class RetVal(tuple):
@@ -72,7 +72,7 @@ class CuckooConnector(BaseConnector):
         self._cuckoo_timeout = config.get("timeout", 60)
         # Validate 'timeout' configuration parameter
         ret_val, self._cuckoo_timeout = self._validate_integer(
-            self, self._cuckoo_timeout, TIMEOUT_KEY
+            self, self._cuckoo_timeout, consts.TIMEOUT_KEY
         )
         if phantom.is_fail(ret_val):
             return self.get_status()
@@ -98,18 +98,18 @@ class CuckooConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     return action_result.set_status(
-                        phantom.APP_ERROR, VALID_INTEGER_MSG.format(key=key)
+                        phantom.APP_ERROR, consts.VALID_INTEGER_MSG.format(key=key)
                     ), None
 
                 parameter = int(parameter)
             except:
                 return action_result.set_status(
-                    phantom.APP_ERROR, VALID_INTEGER_MSG.format(key=key)
+                    phantom.APP_ERROR, consts.VALID_INTEGER_MSG.format(key=key)
                 ), None
 
             if parameter < 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MSG.format(key=key)
+                    phantom.APP_ERROR, consts.NON_NEGATIVE_INTEGER_MSG.format(key=key)
                 ), None
 
         return phantom.APP_SUCCESS, parameter
@@ -126,23 +126,23 @@ class CuckooConnector(BaseConnector):
                     error_code = e.args[0]
                     error_msg = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = ERR_CODE_MSG
+                    error_code = consts.ERR_CODE_MSG
                     error_msg = e.args[0]
             else:
-                error_code = ERR_CODE_MSG
-                error_msg = ERR_MSG_UNAVAILABLE
+                error_code = consts.ERR_CODE_MSG
+                error_msg = consts.ERR_MSG_UNAVAILABLE
         except:
-            error_code = ERR_CODE_MSG
-            error_msg = ERR_MSG_UNAVAILABLE
+            error_code = consts.ERR_CODE_MSG
+            error_msg = consts.ERR_MSG_UNAVAILABLE
 
         try:
-            if error_code in ERR_CODE_MSG:
+            if error_code in consts.ERR_CODE_MSG:
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
         except:
-            self.debug_print(PARSE_ERR_MSG)
-            error_text = PARSE_ERR_MSG
+            self.debug_print(consts.PARSE_ERR_MSG)
+            error_text = consts.PARSE_ERR_MSG
 
         return error_text
 
@@ -337,15 +337,15 @@ class CuckooConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, "Unable to retrieve 'task id'"), None
 
     def _poll_for_task(self, action_result, task_id, key=""):
-        max_count = math.ceil(self._cuckoo_timeout / POLL_SLEEP_SECS)
+        max_count = math.ceil(self._cuckoo_timeout / consts.POLL_SLEEP_SECS)
 
         result_data = {}
 
         summary = action_result.update_summary({})
-        summary[TARGET_KEY] = key
-        summary[TASK_ID_KEY] = task_id
+        summary[consts.TARGET_KEY] = key
+        summary[consts.TASK_ID_KEY] = task_id
         if self._web_ui_base_url:
-            summary[RESULTS_URL_KEY] = "{}/analysis/{}".format(
+            summary[consts.RESULTS_URL_KEY] = "{}/analysis/{}".format(
                 self._web_ui_base_url.rstrip("/"), task_id
             )
 
@@ -357,26 +357,26 @@ class CuckooConnector(BaseConnector):
                 return action_result.get_status()
 
             try:
-                result_data[RESULT_STATUS_KEY] = response[RESPONSE_TASK_KEY]
+                result_data[consts.RESULT_STATUS_KEY] = response[consts.RESPONSE_TASK_KEY]
             except KeyError:
                 return action_result.set_status(
                     phantom.APP_ERROR, "Error occurred while fetching 'task status'"
                 )
             try:
-                status = response[RESPONSE_TASK_KEY][RESPONSE_STATUS_KEY]
+                status = response[consts.RESPONSE_TASK_KEY][consts.RESPONSE_STATUS_KEY]
             except KeyError:
                 return action_result.set_status(
                     phantom.APP_ERROR, "Error occurred while fetching 'status'"
                 )
 
-            if status in CUCKOO_POLL_STATES:
+            if status in consts.CUCKOO_POLL_STATES:
                 count += 1
-                time.sleep(POLL_SLEEP_SECS)
-            elif status in CUCKOO_DONE_STATES:
+                time.sleep(consts.POLL_SLEEP_SECS)
+            elif status in consts.CUCKOO_DONE_STATES:
                 ret_val, response = self._make_rest_call(f"/tasks/report/{task_id}", action_result)
                 if phantom.is_fail(ret_val):
                     return action_result.get_status()
-                result_data[RESULT_REPORT_KEY] = response
+                result_data[consts.RESULT_REPORT_KEY] = response
                 action_result.add_data(result_data)
                 return action_result.set_status(phantom.APP_SUCCESS)
         # Timed out
