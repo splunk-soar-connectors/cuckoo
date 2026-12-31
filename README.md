@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 3.0.0 <br>
 Product Vendor: Cuckoo <br>
 Product Name: Cuckoo <br>
-Minimum Product Version: 5.0.0
+Minimum Product Version: 7.0.0
 
 This app supports executing various investigative and generic actions on the Cuckoo sandbox
 

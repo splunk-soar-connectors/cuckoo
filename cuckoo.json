@@ -14,8 +14,8 @@
     "utctime_updated": "2026-08-04T00:09:45.017736Z",
     "package_name": "phantom_cuckoo",
     "main_module": "cuckoo_connector.py",
-    "min_phantom_version": "5.0.0",
-    "python_version": "3.9, 3.13",
+    "min_phantom_version": "7.0.0",
+    "python_version": "3.13",
     "app_wizard_version": "1.0.0",
     "configuration": {
         "server": {
@@ -8936,22 +8936,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": [
-            {
-                "module": "chardet",
-                "input_file": "wheels/shared/chardet-3.0.4-py2.py3-none-any.whl"
-            },
-            {
-                "module": "pexpect",
-                "input_file": "wheels/shared/pexpect-4.8.0-py2.py3-none-any.whl"
-            },
-            {
-                "module": "ptyprocess",
-                "input_file": "wheels/shared/ptyprocess-0.7.0-py2.py3-none-any.whl"
-            }
-        ]
-    },
     "pip313_dependencies": {
         "wheel": [
             {
