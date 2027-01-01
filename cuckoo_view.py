@@ -1,4 +1,4 @@
-# File: cuckoo_view.py
+# This source file is cuckoo_view.py.
 #
 # Copyright (c) 2014-2026 Splunk Inc.
 #

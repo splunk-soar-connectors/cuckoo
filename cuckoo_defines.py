@@ -1,5 +1,5 @@
 # --
-# File: cuckoo_defines.py
+# This source file is cuckoo_defines.py.
 #
 # Copyright (c) 2014-2026 Splunk Inc.
 #

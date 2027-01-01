@@ -1,4 +1,4 @@
-# File: cuckoo_consts.py
+# This source file is cuckoo_consts.py.
 #
 # Copyright (c) 2014-2026 Splunk Inc.
 #

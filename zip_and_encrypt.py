@@ -1,4 +1,4 @@
-# File: zip_and_encrypt.py
+# This source file is zip_and_encrypt.py.
 #
 # Copyright (c) 2014-2026 Splunk Inc.
 #

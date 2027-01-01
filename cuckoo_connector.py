@@ -1,4 +1,4 @@
-# File: cuckoo_connector.py
+# This source file is cuckoo_connector.py.
 #
 # Copyright (c) 2014-2026 Splunk Inc.
 #
@@ -579,7 +579,7 @@ if __name__ == "__main__":
         try:
             login_url = BaseConnector._get_phantom_base_url() + "/login"
             print("Accessing the Login page")
-            # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            # nosemgrep: python.requests.best-practice.use-timeout.use-timeout  # noqa: ERA001
             r = requests.get(login_url, verify=verify)
             csrftoken = r.cookies["csrftoken"]
 
